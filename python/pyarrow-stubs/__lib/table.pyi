@@ -36,16 +36,13 @@ from numpy.typing import NDArray
 # Placeholder (Any) until ipc.pyi is annotated; mypy rejects it as a type
 # when imported through pyarrow.lib.
 from pyarrow.__lib.ipc import RecordBatchReader
-from pyarrow._compute import (
-    CastOptions,
-    CountOptions,
-    FunctionOptions,
-    ScalarAggregateOptions,
-    TDigestOptions,
-    VarianceOptions,
-)
+from pyarrow._compute import CastOptions
 from pyarrow._stubs_typing import (
+    AggregateOptions,
+    AggregationName,
+    ArrayOrChunkedArray,
     Indices,
+    JoinType,
     MapsAsPydicts,
     Mask,
     NullEncoding,
@@ -77,69 +74,6 @@ from typing_extensions import CapsuleType
 
 from pyarrow._compute import Expression
 from pyarrow.interchange.dataframe import _PyArrowDataFrame
-
-_ArrayOrChunkedArray: TypeAlias = Array | ChunkedArray
-
-_Aggregation: TypeAlias = Literal[
-    "all",
-    "any",
-    "approximate_median",
-    "count",
-    "count_all",
-    "count_distinct",
-    "distinct",
-    "first",
-    "first_last",
-    "kurtosis",
-    "last",
-    "list",
-    "max",
-    "mean",
-    "min",
-    "min_max",
-    "one",
-    "pivot_wider",
-    "product",
-    "skew",
-    "stddev",
-    "sum",
-    "tdigest",
-    "variance",
-]
-_AggregationPrefixed: TypeAlias = Literal[
-    "hash_all",
-    "hash_any",
-    "hash_approximate_median",
-    "hash_count",
-    "hash_count_all",
-    "hash_count_distinct",
-    "hash_distinct",
-    "hash_first",
-    "hash_first_last",
-    "hash_kurtosis",
-    "hash_last",
-    "hash_list",
-    "hash_max",
-    "hash_mean",
-    "hash_min",
-    "hash_min_max",
-    "hash_one",
-    "hash_pivot_wider",
-    "hash_product",
-    "hash_skew",
-    "hash_stddev",
-    "hash_sum",
-    "hash_tdigest",
-    "hash_variance",
-]
-_AggregationName: TypeAlias = _Aggregation | _AggregationPrefixed | str
-_AggregateOptions: TypeAlias = (
-    ScalarAggregateOptions
-    | CountOptions
-    | TDigestOptions
-    | VarianceOptions
-    | FunctionOptions
-)
 
 _ChunkedArrayConstructorInput: TypeAlias = (
     Iterable[
@@ -285,7 +219,7 @@ class _Tabular(_PandasConvertible[pd.DataFrame], Generic[_ColumnT]):
         cls,
         mapping: Mapping[
             Any,
-            _ArrayOrChunkedArray
+            ArrayOrChunkedArray
             | Iterable[Any]
             | SupportsArrowArray
             | SupportsArrowDeviceArray,
@@ -335,10 +269,10 @@ class _Tabular(_PandasConvertible[pd.DataFrame], Generic[_ColumnT]):
         self,
         i: int,
         field_: str | Field,
-        column: _ArrayOrChunkedArray | list[list[Any]],
+        column: ArrayOrChunkedArray | list[list[Any]],
     ) -> Self: ...
     def append_column(
-        self, field_: str | Field, column: _ArrayOrChunkedArray | list[list[Any]]
+        self, field_: str | Field, column: ArrayOrChunkedArray | list[list[Any]]
     ) -> Self: ...
 
 class RecordBatch(_Tabular[Array]):
@@ -362,14 +296,14 @@ class RecordBatch(_Tabular[Array]):
     def get_total_buffer_size(self) -> int: ...
     def __sizeof__(self) -> int: ...
     def add_column(
-        self, i: int, field_: str | Field, column: _ArrayOrChunkedArray | list[Any]
+        self, i: int, field_: str | Field, column: ArrayOrChunkedArray | list[Any]
     ) -> RecordBatch: ...
     def append_column(
-        self, field_: str | Field, column: _ArrayOrChunkedArray | list[Any]
+        self, field_: str | Field, column: ArrayOrChunkedArray | list[Any]
     ) -> RecordBatch: ...
     def remove_column(self, i: int) -> RecordBatch: ...
     def set_column(
-        self, i: int, field_: str | Field, column: _ArrayOrChunkedArray | list[Any]
+        self, i: int, field_: str | Field, column: ArrayOrChunkedArray | list[Any]
     ) -> RecordBatch: ...
     def rename_columns(self, names: list[str] | dict[str, str]) -> RecordBatch: ...
     def serialize(self, memory_pool: MemoryPool | None = None) -> Buffer: ...
@@ -441,17 +375,6 @@ class RecordBatch(_Tabular[Array]):
     @property
     def is_cpu(self) -> bool: ...
     def copy_to(self, destination: MemoryManager | Device) -> RecordBatch: ...
-
-_JoinType: TypeAlias = Literal[
-    "left semi",
-    "right semi",
-    "left anti",
-    "right anti",
-    "inner",
-    "left outer",
-    "right outer",
-    "full outer",
-]
 
 class Table(_Tabular[ChunkedArray]):
     def validate(self, *, full: bool = False) -> None: ...
@@ -558,7 +481,7 @@ class Table(_Tabular[ChunkedArray]):
         right_table: Table,
         keys: str | list[str],
         right_keys: str | list[str] | None = None,
-        join_type: _JoinType = "left outer",
+        join_type: JoinType = "left outer",
         left_suffix: str | None = None,
         right_suffix: str | None = None,
         coalesce_keys: bool = True,
@@ -618,8 +541,8 @@ class TableGroupBy:
     def aggregate(
         self,
         aggregations: Iterable[
-            tuple[_ColumnSelector, _AggregationName]
-            | tuple[_ColumnSelector, _AggregationName, _AggregateOptions | None]
+            tuple[_ColumnSelector, AggregationName]
+            | tuple[_ColumnSelector, AggregationName, AggregateOptions | None]
         ],
     ) -> Table: ...
 

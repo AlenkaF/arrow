@@ -28,6 +28,7 @@ from pyarrow._stubs_typing import (
     NullPlacement,
     NullSelectionBehavior,
     Order,
+    SortKey,
     TimeUnit,
 )
 from pyarrow.lib import (
@@ -66,12 +67,6 @@ _DateTimeUnit: TypeAlias = Literal[
     "microsecond",
     "nanosecond",
 ]
-# Sort keys are (name, order) or (name, order, null_placement) tuples; the
-# null_placement arguments of the options are deprecated.
-_SortKey: TypeAlias = (
-    tuple[str | Expression | int, Order]
-    | tuple[str | Expression | int, Order, NullPlacement]
-)
 _CountMode: TypeAlias = Literal["only_valid", "only_null", "all"]
 _Form: TypeAlias = Literal["NFC", "NFKC", "NFD", "NFKD"]
 _Interpolation: TypeAlias = Literal["linear", "lower", "higher", "nearest", "midpoint"]
@@ -402,13 +397,13 @@ class SearchSortedOptions(FunctionOptions):
 class SortOptions(FunctionOptions):
     def __init__(
         self,
-        sort_keys: Sequence[_SortKey] = (),
+        sort_keys: Sequence[SortKey] = (),
         *,
         null_placement: NullPlacement | None = None,
     ) -> None: ...
 
 class SelectKOptions(FunctionOptions):
-    def __init__(self, k: int, sort_keys: Sequence[_SortKey]) -> None: ...
+    def __init__(self, k: int, sort_keys: Sequence[SortKey]) -> None: ...
 
 class QuantileOptions(FunctionOptions):
     def __init__(
@@ -440,7 +435,7 @@ class RandomOptions(FunctionOptions):
 class RankOptions(FunctionOptions):
     def __init__(
         self,
-        sort_keys: Order | Sequence[_SortKey] = "ascending",
+        sort_keys: Order | Sequence[SortKey] = "ascending",
         *,
         null_placement: NullPlacement | None = None,
         tiebreaker: _Tiebreaker = "first",
@@ -449,7 +444,7 @@ class RankOptions(FunctionOptions):
 class RankQuantileOptions(FunctionOptions):
     def __init__(
         self,
-        sort_keys: Order | Sequence[_SortKey] = "ascending",
+        sort_keys: Order | Sequence[SortKey] = "ascending",
         *,
         null_placement: NullPlacement | None = None,
     ) -> None: ...

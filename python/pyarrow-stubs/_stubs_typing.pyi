@@ -22,6 +22,14 @@ from typing import Any, Literal, Protocol, TypeAlias
 
 import numpy as np
 from numpy.typing import NDArray
+from pyarrow._compute import (
+    CountOptions,
+    Expression,
+    FunctionOptions,
+    ScalarAggregateOptions,
+    TDigestOptions,
+    VarianceOptions,
+)
 from pyarrow.lib import Array, ChunkedArray
 
 from pyarrow import lib
@@ -42,6 +50,87 @@ Indices: TypeAlias = (
 # scalars. float covers int, np.generic covers NumPy scalars
 NumericLiteral: TypeAlias = float | Decimal | np.generic
 TemporalLiteral: TypeAlias = dt.date | dt.time | dt.timedelta | np.generic
+
+ArrayOrChunkedArray: TypeAlias = Array | ChunkedArray
+
+# Sort keys are (name, order) or (name, order, null_placement) tuples; the
+# null_placement arguments of the options are deprecated.
+SortKey: TypeAlias = (
+    tuple[str | Expression | int, Order]
+    | tuple[str | Expression | int, Order, NullPlacement]
+)
+
+JoinType: TypeAlias = Literal[
+    "left semi",
+    "right semi",
+    "left anti",
+    "right anti",
+    "inner",
+    "left outer",
+    "right outer",
+    "full outer",
+]
+
+_Aggregation: TypeAlias = Literal[
+    "all",
+    "any",
+    "approximate_median",
+    "count",
+    "count_all",
+    "count_distinct",
+    "distinct",
+    "first",
+    "first_last",
+    "kurtosis",
+    "last",
+    "list",
+    "max",
+    "mean",
+    "min",
+    "min_max",
+    "one",
+    "pivot_wider",
+    "product",
+    "skew",
+    "stddev",
+    "sum",
+    "tdigest",
+    "variance",
+]
+_AggregationPrefixed: TypeAlias = Literal[
+    "hash_all",
+    "hash_any",
+    "hash_approximate_median",
+    "hash_count",
+    "hash_count_all",
+    "hash_count_distinct",
+    "hash_distinct",
+    "hash_first",
+    "hash_first_last",
+    "hash_kurtosis",
+    "hash_last",
+    "hash_list",
+    "hash_max",
+    "hash_mean",
+    "hash_min",
+    "hash_min_max",
+    "hash_one",
+    "hash_pivot_wider",
+    "hash_product",
+    "hash_skew",
+    "hash_stddev",
+    "hash_sum",
+    "hash_tdigest",
+    "hash_variance",
+]
+AggregationName: TypeAlias = _Aggregation | _AggregationPrefixed | str
+AggregateOptions: TypeAlias = (
+    ScalarAggregateOptions
+    | CountOptions
+    | TDigestOptions
+    | VarianceOptions
+    | FunctionOptions
+)
 
 class SupportsArrowStream(Protocol):
     def __arrow_c_stream__(self, requested_schema: Any = None, /) -> Any: ...
@@ -96,4 +185,15 @@ IntegerType: TypeAlias = (
     | Int32Type
     | UInt64Type
     | Int64Type
+)
+
+IntegerScalar: TypeAlias = (
+    lib.UInt8Scalar
+    | lib.Int8Scalar
+    | lib.UInt16Scalar
+    | lib.Int16Scalar
+    | lib.UInt32Scalar
+    | lib.Int32Scalar
+    | lib.UInt64Scalar
+    | lib.Int64Scalar
 )

@@ -16,33 +16,26 @@
 # under the License.
 
 from collections.abc import Collection, Iterable, Sequence
-from typing import Literal, TypeAlias
+from typing import TypeAlias
 
 # Placeholder (Any) until ipc.pyi is annotated; mypy rejects it as a type
 # when imported through pyarrow.lib.
 from pyarrow.__lib.ipc import RecordBatchReader
-from pyarrow.__lib.table import _AggregateOptions, _AggregationName
-from pyarrow._stubs_typing import NullPlacement
+from pyarrow._stubs_typing import (
+    AggregateOptions,
+    AggregationName,
+    JoinType,
+    NullPlacement,
+    SortKey,
+)
 from pyarrow.lib import Table, _Weakrefable
 
 from pyarrow.compute import Expression
-from pyarrow._compute import _SortKey
 
 _StrOrExpr: TypeAlias = str | Expression
 _IntoField: TypeAlias = str | int | Expression
 _Target: TypeAlias = _IntoField | Sequence[_IntoField]
-_Aggregate: TypeAlias = tuple[_Target, _AggregationName, _AggregateOptions | None, str]
-
-_JoinType: TypeAlias = Literal[
-    "left semi",
-    "right semi",
-    "left anti",
-    "right anti",
-    "inner",
-    "left outer",
-    "right outer",
-    "full outer",
-]
+_Aggregate: TypeAlias = tuple[_Target, AggregationName, AggregateOptions | None, str]
 
 class Declaration(_Weakrefable):
     def __init__(
@@ -84,7 +77,7 @@ class AggregateNodeOptions(ExecNodeOptions):
 class OrderByNodeOptions(ExecNodeOptions):
     def __init__(
         self,
-        sort_keys: Iterable[_SortKey] = (),
+        sort_keys: Iterable[SortKey] = (),
         *,
         # Deprecated: specify the null placement per sort key instead.
         null_placement: NullPlacement | None = None,
@@ -93,7 +86,7 @@ class OrderByNodeOptions(ExecNodeOptions):
 class HashJoinNodeOptions(ExecNodeOptions):
     def __init__(
         self,
-        join_type: _JoinType,
+        join_type: JoinType,
         left_keys: _StrOrExpr | Sequence[_StrOrExpr],
         right_keys: _StrOrExpr | Sequence[_StrOrExpr],
         left_output: Sequence[_StrOrExpr] | None = None,

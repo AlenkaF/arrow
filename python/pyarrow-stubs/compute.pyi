@@ -112,19 +112,21 @@ from pyarrow._compute import (
     _Occurrence,
     _RoundMode,
     _Side,
-    _SortKey,
     _Tiebreaker,
     _TimezoneResolution,
     _UnexpectedKeyBehavior,
 )
 from pyarrow._stubs_typing import (
+    ArrayOrChunkedArray,
     Indices,
+    IntegerScalar,
     Mask,
     NullEncoding,
     NullPlacement,
     NullSelectionBehavior,
     NumericLiteral,
     Order,
+    SortKey,
     TemporalLiteral,
     TimeUnit,
 )
@@ -163,7 +165,6 @@ from pyarrow.lib import (
     FloatScalar,
     HalfFloatScalar,
     Int8Scalar,
-    Int16Scalar,
     Int32Array,
     Int32Scalar,
     Int64Array,
@@ -198,9 +199,6 @@ from pyarrow.lib import (
     Time64Scalar,
     TimestampArray,
     TimestampScalar,
-    UInt8Scalar,
-    UInt16Scalar,
-    UInt32Scalar,
     UInt64Array,
     UInt64Scalar,
 )
@@ -215,16 +213,11 @@ def field(*name_or_index: str | bytes | tuple[str | int, ...] | int) -> Expressi
 def scalar(value: Any) -> Expression: ...
 
 # The inputs and outputs of the compute functions, by kind of data.
-_SignedIntegerScalar: TypeAlias = Int8Scalar | Int16Scalar | Int32Scalar | Int64Scalar
-_UnsignedIntegerScalar: TypeAlias = (
-    UInt8Scalar | UInt16Scalar | UInt32Scalar | UInt64Scalar
-)
-_IntegerScalar: TypeAlias = _SignedIntegerScalar | _UnsignedIntegerScalar
 _FloatScalar: TypeAlias = HalfFloatScalar | FloatScalar | DoubleScalar
 _DecimalScalar: TypeAlias = (
     Decimal32Scalar | Decimal64Scalar | Decimal128Scalar | Decimal256Scalar
 )
-_NumericScalar: TypeAlias = _IntegerScalar | _FloatScalar | _DecimalScalar
+_NumericScalar: TypeAlias = IntegerScalar | _FloatScalar | _DecimalScalar
 _BinaryScalar: TypeAlias = (
     BinaryScalar | LargeBinaryScalar | BinaryViewScalar | FixedSizeBinaryScalar
 )
@@ -253,7 +246,6 @@ _NumericOrTemporalScalar: TypeAlias = _NumericScalar | _TemporalScalar
 # instances, as these classes aren't generic. So the compute functions accept
 # any Array or ChunkedArray, and only the return types say which kind of array
 # the result is, e.g. a StringArray for a string input.
-_ArrayOrChunkedArray: TypeAlias = Array | ChunkedArray
 _ScalarOrArray: TypeAlias = Scalar | Array | ChunkedArray
 # Python values that compute functions convert to arrays. Other values are
 # converted to scalars.
@@ -341,7 +333,7 @@ def first_last(
     memory_pool: MemoryPool | None = None,
 ) -> StructScalar: ...
 def index(
-    data: _ArrayOrChunkedArray,
+    data: ArrayOrChunkedArray,
     value: Scalar | _Literal,
     start: int | None = None,
     end: int | None = None,
@@ -386,8 +378,8 @@ def mode(
     memory_pool: MemoryPool | None = None,
 ) -> StructArray: ...
 def pivot_wider(
-    pivot_keys: _ArrayOrChunkedArray | Sequence[str],
-    pivot_values: _ArrayOrChunkedArray | Sequence[Any],
+    pivot_keys: ArrayOrChunkedArray | Sequence[str],
+    pivot_values: ArrayOrChunkedArray | Sequence[Any],
     /,
     key_names: Sequence[str],
     *,
@@ -1042,7 +1034,7 @@ find_substring_regex = _clone_signature(count_substring)
 def index_in(
     values: _ComputeInput | _Literal,
     /,
-    value_set: _ArrayOrChunkedArray,
+    value_set: ArrayOrChunkedArray,
     *,
     skip_nulls: bool = False,
     options: SetLookupOptions | None = None,
@@ -1051,7 +1043,7 @@ def index_in(
 def is_in(
     values: _ComputeInput | _Literal,
     /,
-    value_set: _ArrayOrChunkedArray,
+    value_set: ArrayOrChunkedArray,
     *,
     skip_nulls: bool = False,
     options: SetLookupOptions | None = None,
@@ -1064,15 +1056,15 @@ match_substring_regex = _clone_signature(ends_with)
 starts_with = _clone_signature(ends_with)
 
 def index_in_meta_binary(
-    values: _ArrayOrChunkedArray | _ArrayLike,
-    value_set: _ArrayOrChunkedArray | _ArrayLike,
+    values: ArrayOrChunkedArray | _ArrayLike,
+    value_set: ArrayOrChunkedArray | _ArrayLike,
     /,
     *,
     memory_pool: MemoryPool | None = None,
 ) -> Int32Scalar | Int32Array | ChunkedArray: ...
 def is_in_meta_binary(
-    values: _ArrayOrChunkedArray | _ArrayLike,
-    value_set: _ArrayOrChunkedArray | _ArrayLike,
+    values: ArrayOrChunkedArray | _ArrayLike,
+    value_set: ArrayOrChunkedArray | _ArrayLike,
     /,
     *,
     memory_pool: MemoryPool | None = None,
@@ -1197,7 +1189,7 @@ def strptime(
     memory_pool: MemoryPool | None = None,
 ) -> TimestampScalar | TimestampArray | ChunkedArray | Expression: ...
 def run_end_encode(
-    array: _ArrayOrChunkedArray | _ArrayLike,
+    array: ArrayOrChunkedArray | _ArrayLike,
     /,
     run_end_type: DataType | str = ...,
     *,
@@ -1205,11 +1197,11 @@ def run_end_encode(
     memory_pool: MemoryPool | None = None,
 ) -> RunEndEncodedArray | ChunkedArray: ...
 def run_end_decode(
-    array: _ArrayOrChunkedArray | _ArrayLike,
+    array: ArrayOrChunkedArray | _ArrayLike,
     /,
     *,
     memory_pool: MemoryPool | None = None,
-) -> _ArrayOrChunkedArray: ...
+) -> ArrayOrChunkedArray: ...
 
 # ========================= Temporal component extraction =========================
 def day(
@@ -1387,7 +1379,7 @@ def random(
 
 # ========================= Cumulative Functions =========================
 def cumulative_sum(
-    values: _ArrayOrChunkedArray | _ArrayLike,
+    values: ArrayOrChunkedArray | _ArrayLike,
     /,
     start: float | Scalar | None = None,
     *,
@@ -1436,48 +1428,48 @@ def value_counts(
     memory_pool: MemoryPool | None = None,
 ) -> StructArray: ...
 def dictionary_decode(
-    dictionary_array: _ArrayOrChunkedArray,
+    dictionary_array: ArrayOrChunkedArray,
     /,
     *,
     memory_pool: MemoryPool | None = None,
-) -> _ArrayOrChunkedArray: ...
+) -> ArrayOrChunkedArray: ...
 
 # ========================= Selections =========================
 def array_filter(
-    array: _ArrayOrChunkedArray | _ArrayLike,
+    array: ArrayOrChunkedArray | _ArrayLike,
     selection_filter: Mask,
     /,
     null_selection_behavior: NullSelectionBehavior = "drop",
     *,
     options: FilterOptions | None = None,
     memory_pool: MemoryPool | None = None,
-) -> _ArrayOrChunkedArray: ...
+) -> ArrayOrChunkedArray: ...
 def array_take(
-    array: _ArrayOrChunkedArray | _ArrayLike,
+    array: ArrayOrChunkedArray | _ArrayLike,
     indices: Indices,
     /,
     *,
     boundscheck: bool = True,
     options: TakeOptions | None = None,
     memory_pool: MemoryPool | None = None,
-) -> _ArrayOrChunkedArray: ...
+) -> ArrayOrChunkedArray: ...
 def drop_null(
-    input: _ArrayOrChunkedArray | _ArrayLike | RecordBatch | Table,
+    input: ArrayOrChunkedArray | _ArrayLike | RecordBatch | Table,
     /,
     *,
     memory_pool: MemoryPool | None = None,
-) -> _ArrayOrChunkedArray | RecordBatch | Table: ...
+) -> ArrayOrChunkedArray | RecordBatch | Table: ...
 def filter(
-    input: _ArrayOrChunkedArray | _ArrayLike | RecordBatch | Table,
+    input: ArrayOrChunkedArray | _ArrayLike | RecordBatch | Table,
     selection_filter: Mask,
     /,
     null_selection_behavior: NullSelectionBehavior = "drop",
     *,
     options: FilterOptions | None = None,
     memory_pool: MemoryPool | None = None,
-) -> _ArrayOrChunkedArray | RecordBatch | Table: ...
+) -> ArrayOrChunkedArray | RecordBatch | Table: ...
 def inverse_permutation(
-    indices: _ArrayOrChunkedArray | _ArrayLike,
+    indices: ArrayOrChunkedArray | _ArrayLike,
     /,
     max_index: int = -1,
     output_type: DataType | str | None = None,
@@ -1486,25 +1478,25 @@ def inverse_permutation(
     memory_pool: MemoryPool | None = None,
 ) -> IntegerArray | ChunkedArray: ...
 def scatter(
-    values: _ArrayOrChunkedArray | _ArrayLike,
-    indices: _ArrayOrChunkedArray | _ArrayLike,
+    values: ArrayOrChunkedArray | _ArrayLike,
+    indices: ArrayOrChunkedArray | _ArrayLike,
     /,
     max_index: int = -1,
     *,
     options: ScatterOptions | None = None,
     memory_pool: MemoryPool | None = None,
-) -> _ArrayOrChunkedArray: ...
+) -> ArrayOrChunkedArray: ...
 def take(
-    data: _ArrayOrChunkedArray | _ArrayLike | RecordBatch | Table,
+    data: ArrayOrChunkedArray | _ArrayLike | RecordBatch | Table,
     indices: Indices,
     *,
     boundscheck: bool = True,
     memory_pool: MemoryPool | None = None,
-) -> _ArrayOrChunkedArray | RecordBatch | Table: ...
+) -> ArrayOrChunkedArray | RecordBatch | Table: ...
 
 # ========================= Containment tests =========================
 def indices_nonzero(
-    values: _ArrayOrChunkedArray | _ArrayLike | int,
+    values: ArrayOrChunkedArray | _ArrayLike | int,
     /,
     *,
     memory_pool: MemoryPool | None = None,
@@ -1512,7 +1504,7 @@ def indices_nonzero(
 
 # ========================= Sorts and partitions =========================
 def array_sort_indices(
-    array: _ArrayOrChunkedArray | _ArrayLike,
+    array: ArrayOrChunkedArray | _ArrayLike,
     /,
     order: Order = "ascending",
     *,
@@ -1530,9 +1522,9 @@ def partition_nth_indices(
     memory_pool: MemoryPool | None = None,
 ) -> UInt64Array: ...
 def rank(
-    input: _ArrayOrChunkedArray | _ArrayLike,
+    input: ArrayOrChunkedArray | _ArrayLike,
     /,
-    sort_keys: Order | Sequence[_SortKey] = "ascending",
+    sort_keys: Order | Sequence[SortKey] = "ascending",
     *,
     null_placement: NullPlacement | None = None,
     tiebreaker: _Tiebreaker = "first",
@@ -1540,43 +1532,43 @@ def rank(
     memory_pool: MemoryPool | None = None,
 ) -> UInt64Array: ...
 def rank_normal(
-    input: _ArrayOrChunkedArray | _ArrayLike,
+    input: ArrayOrChunkedArray | _ArrayLike,
     /,
-    sort_keys: Order | Sequence[_SortKey] = "ascending",
+    sort_keys: Order | Sequence[SortKey] = "ascending",
     *,
     null_placement: NullPlacement | None = None,
     options: RankQuantileOptions | None = None,
     memory_pool: MemoryPool | None = None,
 ) -> DoubleArray: ...
 def rank_quantile(
-    input: _ArrayOrChunkedArray | _ArrayLike,
+    input: ArrayOrChunkedArray | _ArrayLike,
     /,
-    sort_keys: Order | Sequence[_SortKey] = "ascending",
+    sort_keys: Order | Sequence[SortKey] = "ascending",
     *,
     null_placement: NullPlacement | None = None,
     options: RankQuantileOptions | None = None,
     memory_pool: MemoryPool | None = None,
 ) -> DoubleArray: ...
 def select_k_unstable(
-    input: _ArrayOrChunkedArray | _ArrayLike | RecordBatch | Table,
+    input: ArrayOrChunkedArray | _ArrayLike | RecordBatch | Table,
     /,
     k: int,
-    sort_keys: Sequence[_SortKey],
+    sort_keys: Sequence[SortKey],
     *,
     options: SelectKOptions | None = None,
     memory_pool: MemoryPool | None = None,
 ) -> UInt64Array: ...
 def sort_indices(
-    input: _ArrayOrChunkedArray | _ArrayLike | RecordBatch | Table,
+    input: ArrayOrChunkedArray | _ArrayLike | RecordBatch | Table,
     /,
-    sort_keys: Sequence[_SortKey] = (),
+    sort_keys: Sequence[SortKey] = (),
     *,
     null_placement: NullPlacement | None = None,
     options: SortOptions | None = None,
     memory_pool: MemoryPool | None = None,
 ) -> UInt64Array: ...
 def search_sorted(
-    values: _ArrayOrChunkedArray | _ArrayLike,
+    values: ArrayOrChunkedArray | _ArrayLike,
     needles: _ScalarOrArray | _ArrayLike | _Literal,
     /,
     side: _Side = "left",
@@ -1585,7 +1577,7 @@ def search_sorted(
     memory_pool: MemoryPool | None = None,
 ) -> UInt64Scalar | UInt64Array: ...
 def top_k_unstable(
-    values: _ArrayOrChunkedArray | RecordBatch | Table,
+    values: ArrayOrChunkedArray | RecordBatch | Table,
     k: int,
     sort_keys: Sequence[str] | None = None,
     null_placements: Sequence[NullPlacement] | None = None,
@@ -1593,7 +1585,7 @@ def top_k_unstable(
     memory_pool: MemoryPool | None = None,
 ) -> UInt64Array: ...
 def bottom_k_unstable(
-    values: _ArrayOrChunkedArray | RecordBatch | Table,
+    values: ArrayOrChunkedArray | RecordBatch | Table,
     k: int,
     sort_keys: Sequence[str] | None = None,
     null_placements: Sequence[NullPlacement] | None = None,
@@ -1623,9 +1615,9 @@ def list_flatten(
     *,
     options: ListFlattenOptions | None = None,
     memory_pool: MemoryPool | None = None,
-) -> _ArrayOrChunkedArray: ...
+) -> ArrayOrChunkedArray: ...
 def list_parent_indices(
-    lists: _ArrayOrChunkedArray | _ArrayLike,
+    lists: ArrayOrChunkedArray | _ArrayLike,
     /,
     *,
     memory_pool: MemoryPool | None = None,
@@ -1661,25 +1653,25 @@ def struct_field(
 
 # ========================= Replace functions =========================
 def fill_null_backward(
-    values: _ArrayOrChunkedArray | _ArrayLike,
+    values: ArrayOrChunkedArray | _ArrayLike,
     /,
     *,
     memory_pool: MemoryPool | None = None,
-) -> _ArrayOrChunkedArray: ...
+) -> ArrayOrChunkedArray: ...
 def fill_null_forward(
-    values: _ArrayOrChunkedArray | _ArrayLike,
+    values: ArrayOrChunkedArray | _ArrayLike,
     /,
     *,
     memory_pool: MemoryPool | None = None,
-) -> _ArrayOrChunkedArray: ...
+) -> ArrayOrChunkedArray: ...
 def replace_with_mask(
-    values: _ArrayOrChunkedArray | _ArrayLike,
+    values: ArrayOrChunkedArray | _ArrayLike,
     mask: Mask,
     replacements: _ScalarOrArray | _ArrayLike,
     /,
     *,
     memory_pool: MemoryPool | None = None,
-) -> _ArrayOrChunkedArray: ...
+) -> ArrayOrChunkedArray: ...
 
 # ========================= Pairwise functions =========================
 def pairwise_diff(
